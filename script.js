@@ -2,38 +2,6 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  // Each tooth is a mirrored involute. Both wheels have a module of 4,
-  // so the 24 and 14 tooth pitch circles touch at a separation of 76.
-  function toothProfile(count) {
-    const pitch = count * 2;
-    const root = pitch - 5,
-      tip = pitch + 4;
-    const pressure = Math.PI / 9;
-    const base = pitch * Math.cos(pressure);
-    const pitchAngle = (2 * Math.PI) / count;
-    const halfWidth = pitchAngle / 4 + Math.tan(pressure) - pressure;
-    const points = [];
-    function add(r, a) {
-      points.push((r * Math.cos(a)).toFixed(2) + " " + (r * Math.sin(a)).toFixed(2));
-    }
-    for (let i = 0; i < count; i++) {
-      const angle = i * pitchAngle;
-      for (const side of [-1, 1]) {
-        if (side < 0) add(root, angle - halfWidth);
-        for (let j = 0; j <= 5; j++) {
-          const r = base + ((tip - base) * (side < 0 ? j : 5 - j)) / 5;
-          const a = Math.acos(base / r);
-          add(r, angle + side * (halfWidth - Math.tan(a) + a));
-        }
-        if (side > 0) add(root, angle + halfWidth);
-      }
-    }
-    return "M" + points.join("L") + "Z";
-  }
-  $(".driver .teeth").setAttribute("d", toothProfile(24));
-  $(".pinion .teeth").setAttribute("d", toothProfile(14));
-  document.documentElement.classList.add("gears-ready");
-
   const motionButton = $(".motion-toggle");
   let paused = false;
   try {
@@ -49,7 +17,7 @@
     document.documentElement.classList.toggle("motion-paused", paused);
     if (motionOff()) {
       document.documentElement.classList.add("skip-intro");
-      $(".needle").style.removeProperty("--dial");
+
       document.getAnimations?.().forEach((a) => {
         if (a.id === "entrance") a.finish();
       });
@@ -472,23 +440,6 @@
     cancelAnimationFrame(resizeJob);
     resizeJob = requestAnimationFrame(fitName);
   });
-  // The drafting dial moves a few degrees with the pointer, without moving
-  // the portrait or tracking touch interaction.
-  const pointer = matchMedia("(hover:hover) and (pointer:fine)");
-  const hero = $("#home");
-  const dial = $(".needle");
-  hero.addEventListener(
-    "pointermove",
-    (e) => {
-      if (motionOff() || !pointer.matches) return;
-      const rect = hero.getBoundingClientRect();
-      const angle = 25 + ((e.clientX - rect.left) / rect.width) * 54;
-      dial.style.setProperty("--dial", angle.toFixed(1) + "deg");
-    },
-    { passive: true },
-  );
-  hero.addEventListener("pointerleave", () => dial.style.removeProperty("--dial"));
-
   const copyButton = $(".copy-email");
   if (navigator.clipboard?.writeText) {
     copyButton.hidden = false;
@@ -518,6 +469,91 @@
     });
   }
 
+  // The same three drawings are laid out as a swipeable strip on narrow screens.
+  const designs = $("#designs");
+  const controlsRow = $(".study-controls");
+  const cards = [...designs.children];
+  const narrow = matchMedia("(max-width: 680px)");
+  function position() {
+    const stride = cards[1].offsetLeft - cards[0].offsetLeft;
+    return stride ? Math.round(designs.scrollLeft / stride) : 0;
+  }
+  function updateDesigns() {
+    controlsRow.hidden = !narrow.matches;
+    if (!narrow.matches) return;
+    const current = Math.min(cards.length - 1, Math.max(0, position()));
+    const status = controlsRow.querySelector('[role="status"]');
+    const summary =
+      cards[current].querySelector(".study-name").textContent + ", " + (current + 1) + " of " + cards.length;
+    if (status.textContent !== summary) status.textContent = summary;
+    controlsRow.querySelector('[data-skip="-1"]').disabled = current === 0;
+    controlsRow.querySelector('[data-skip="1"]').disabled = current === cards.length - 1;
+  }
+  for (const control of controlsRow.querySelectorAll("button")) {
+    control.addEventListener("click", () => {
+      const target = cards[position() + Number(control.dataset.skip)];
+      if (target)
+        designs.scrollTo({
+          left: target.offsetLeft - cards[0].offsetLeft,
+          behavior: motionOff() ? "instant" : "smooth",
+        });
+    });
+  }
+  designs.addEventListener("scroll", updateDesigns, { passive: true });
+  narrow.addEventListener("change", updateDesigns);
+  updateDesigns();
+
+  // A tracing layer wipes away once each real CAD view is in sight.
+  if ("IntersectionObserver" in window && Element.prototype.animate) {
+    const trace = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting || entry.intersectionRatio < 0.25) continue;
+          const cover = entry.target;
+          trace.unobserve(cover);
+          if (motionOff()) continue;
+          const drawing = cover.querySelector("img");
+          const delay = order++ * 140;
+          const reveal = () => {
+            if (motionOff() || !drawing.naturalWidth) return;
+            const sheet = document.createElement("span");
+            sheet.className = "tracing";
+            sheet.setAttribute("aria-hidden", "true");
+            const lines = drawing.cloneNode();
+            lines.alt = "";
+            lines.loading = "eager";
+            sheet.append(lines);
+            cover.append(sheet);
+            const options = {
+              id: "entrance",
+              duration: 1450,
+              delay,
+              easing: "cubic-bezier(.45,0,.2,1)",
+              fill: "backwards",
+            };
+            const animation = sheet.animate(
+              [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 0 100%)" }],
+              options,
+            );
+            const beam = document.createElement("span");
+            beam.className = "beam";
+            cover.append(beam);
+            beam.animate([{ transform: "translateX(-100%)" }, { transform: "none" }], options);
+            animation.onfinish = animation.oncancel = () => {
+              sheet.remove();
+              beam.remove();
+            };
+          };
+          if (drawing.complete) reveal();
+          else drawing.addEventListener("load", reveal, { once: true });
+        }
+      },
+      { threshold: 0.25 },
+    );
+    for (const card of cards) trace.observe(card.querySelector(".cover"));
+  }
+
   // Entrance effects are progressive. Text remains visible even without
   // animation support, or when a visitor jumps directly to a section.
   if ("IntersectionObserver" in window && !reducedMotion.matches && Element.prototype.animate) {
@@ -531,10 +567,10 @@
           if (motionOff() || node.matches(":focus-within")) continue;
           const photo = node.classList.contains("photograph");
           const start = photo
-            ? { clipPath: "inset(0 0 22% 0)", opacity: 0.1, transform: "translateY(14px)" }
+            ? { clipPath: "circle(9% at 50% 50%)", opacity: 0.1, transform: "translateY(14px)" }
             : { opacity: 0, transform: "translateY(12px)" };
           const end = { opacity: 1, transform: "translateY(0)" };
-          if (photo) end.clipPath = "inset(0 0 0 0)";
+          if (photo) end.clipPath = "circle(75% at 50% 50%)";
           const anim = node.animate([start, end], {
             id: "entrance",
             duration: photo ? 760 : 600,
@@ -557,7 +593,7 @@
     );
     document
       .querySelectorAll(
-        ".work-index a, .section-intro, .model, .research-method li, .study, .additional, .prose, .education, .timeline article, .experience-photos, .skill-grid article, .service-list article, .language, .photograph, .contact > div",
+        ".work-index a, .section-intro, .model, .research-method li, .study, .truck-head, .prose, .education, .timeline article, .experience-photos, .skill-grid article, .service-list article, .language, .photograph, .contact > div",
       )
       .forEach((node) => observer.observe(node));
   }

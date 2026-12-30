@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   // Local coordinates are in illustration units. +Y is up, +X points toward the tailgate.
-  function buildTruck() {
+  function buildGeometry(sweeper) {
     const vertices = [],
       pieces = [];
     let offset = 0;
@@ -161,6 +161,176 @@
       signal = [0xff9f24, 2],
       red = [0xec4834, 1.9],
       white = [0xf2ecce, 0.16];
+    // Illustration based on the side and perspective CAD views. These
+    // are display proportions, not a dimensioned manufacturing model.
+    if (sweeper) {
+      const blue = [0x1152b7, 0.23],
+        highlight = [0x4385e4, 0.24],
+        navy = [0x093579, 0.24];
+      const paint = [0xffc722, 0.28],
+        edge = [0xe4a117, 0.3];
+      const alloy = [0xdde4e1, 0.48];
+      for (const sign of [-1, 1]) {
+        const z = sign * 1.47;
+        box(alloy, -0.19, 1.04, z, 6.44, 0.34, 0.178, 0.024);
+        box(steel, -0.17, 0.879, z, 6.32, 0.061, 0.201);
+        box(gun, 1.93, 1.18, z, 0.83, 0.36, 0.234, 0.071);
+        box(alloy, 0.031, 1.815, z, 0.179, 1.83, 0.191, 0.022);
+        box(gun, 0.031, 2.735, z, 0.171, 0.09, 0.173);
+        box(steel, 2.777, 2.58, sign * 1.11, 0.217, 3.08, 0.217, 0.027);
+        box(black, 2.777, 4.082, sign * 1.11, 0.239, 0.158, 0.239, 0.025);
+        tube(chrome, 2.777, 3.924, sign * 1.11, "x", 0.287, 0.058);
+        box(gun, 2.777, 3.375, sign * 1.11, 0.242, 0.108, 0.239, 0.022);
+        tube(steel, -3.117, 0.608, sign * 1.35, "y", 0.55, 0.116);
+        tube(gun, -3.117, 0.726, sign * 1.35, "y", 0.134, 0.143);
+        box(steel, -3.114, 0.375, sign * 1.35, 0.131, 0.347, 0.24, 0.035);
+        for (let x of [-3.225, -2.055, 0.04, 2.718])
+          tube(gun, x, 1.047, z + sign * 0.1, "z", 0.036, 0.056, 10);
+      }
+      for (const x of [-3.321, 2.897]) box(chrome, x, 1.038, 0, 0.189, 0.334, 2.81, 0.022);
+      // Vacuum inlet and floor-facing slot directly behind the brush.
+      profile(steel, 0, 2.72, [
+        [-1.031, 0.157],
+        [-0.701, 1.066],
+        [-0.57, 1.084],
+        [-0.854, 0.193],
+      ]);
+      profile(alloy, 0, 2.72, [
+        [-0.658, 1.065],
+        [-0.467, 1.899],
+        [0.048, 1.892],
+        [0.29, 1.05],
+      ]);
+      box(gun, -0.942, 0.136, 0, 0.205, 0.091, 2.75, 0.03);
+      box(chrome, -0.22, 1.91, 0, 0.577, 0.107, 2.746, 0.045);
+      box(steel, 1.432, 1.214, 0, 2.67, 0.33, 2.584, 0.056);
+      // Yellow vacuum housing, raised lid, vent slats and latches.
+      box(paint, 1.455, 2.221, 0, 2.286, 1.873, 2.488, 0.174);
+      box(edge, 1.455, 2.988, 0, 2.321, 0.067, 2.516, 0.022);
+      box(paint, 1.455, 3.104, 0, 2.344, 0.204, 2.562, 0.088);
+      for (const sign of [-1, 1]) {
+        for (let i = 0; i < 7; i++)
+          box(gun, 0.81 + 0.168 * i, 2.735, 1.253 * sign, 0.089, 0.232, 0.024, 0.011);
+        box(gun, 0.531, 2.874, 1.27 * sign, 0.124, 0.241, 0.054, 0.022);
+        box(steel, 0.531, 2.915, 1.307 * sign, 0.075, 0.139, 0.033, 0.013);
+        box(black, 1.455, 3.221, sign * 0.626, 0.61, 0.07, 0.186, 0.024);
+      }
+      box(gun, 1.455, 3.259, 0, 0.144, 0.108, 1.368, 0.035);
+      box(steel, 2.775, 3.375, 0, 0.163, 0.165, 2.288, 0.024);
+      // Motor and belt on the visible end of the roller.
+      box(steel, -2.049, 1.633, 1.472, 0.497, 1.211, 0.213, 0.044);
+      tube(gun, -2.05, 2.365, 1.147, "z", 1.018, 0.277);
+      for (let i = 0; i < 12; i++) {
+        const a = (i * pi) / 6;
+        tube(black, -2.05 + 0.273 * Math.cos(a), 2.365 + 0.273 * Math.sin(a), 1.14, "z", 0.888, 0.031, 8);
+      }
+      tube(chrome, -2.05, 2.365, 1.655, "z", 0.148, 0.241);
+      for (const x of [-2.305, -1.796]) box(black, x, 1.68, 1.801, 0.071, 1.392, 0.088, 0.012);
+      tube(steel, 1.927, 1.093, 0, "z", 3.63, 0.117);
+      finish("frame");
+      for (const sign of [-1, 1]) {
+        const z = sign * 1.119;
+        tube(chrome, 2.777, 4.01, z, "y", 2.28, 0.077);
+        tube(gun, 2.777, 5.131, z, "y", 0.182, 0.095);
+        tube(black, 2.777, 5.155, sign * 1.231, "z", 0.631, 0.12);
+        for (let i = 0; i < 8; i++)
+          tube(tread, 2.777, 5.155, sign * (1.018 + 0.069 * i), "z", 0.023, 0.124, 12);
+      }
+      tube(chrome, 2.777, 5.155, 0, "z", 1.904, 0.082);
+      finish("grip");
+      // Spokes, hub, and tire revolve together around the rear axle.
+      lathe(
+        rubber,
+        0,
+        0,
+        0,
+        "z",
+        [
+          [-0.173, 0.899],
+          [-0.173, 1.01],
+          [-0.119, 1.083],
+          [0.119, 1.083],
+          [0.173, 1.01],
+          [0.173, 0.899],
+          [-0.173, 0.899],
+        ],
+        42,
+      );
+      lathe(
+        steel,
+        0,
+        0,
+        0,
+        "z",
+        [
+          [-0.15, 0.852],
+          [-0.15, 0.907],
+          [0.15, 0.907],
+          [0.15, 0.852],
+          [-0.15, 0.852],
+        ],
+        42,
+      );
+      for (let i = 0; i < 12; i++) {
+        const a = (i * pi) / 6;
+        const xy = [
+          [0.14, -0.041],
+          [0.884, -0.032],
+          [0.884, 0.032],
+          [0.14, 0.041],
+        ];
+        profile(
+          chrome,
+          0,
+          0.089,
+          xy.map(([r, d]) => [r * Math.cos(a) - d * Math.sin(a), r * Math.sin(a) + d * Math.cos(a)]),
+        );
+      }
+      tube(steel, 0, 0, 0, "z", 0.321, 0.281);
+      tube(gun, 0, 0, 0, "z", 0.401, 0.211);
+      tube(chrome, 0, 0, 0, "z", 0.499, 0.147);
+      tube(black, 0, 0, 0, "z", 0.522, 0.074, 6);
+      finish("wheel");
+      tube(rubber, 0, 0, 0, "z", 0.17, 0.244);
+      tube(steel, 0, 0, 0, "z", 0.21, 0.143);
+      tube(black, 0, 0, 0, "z", 0.24, 0.071, 6);
+      finish("caster");
+      tube(navy, 0, 0, 0, "z", 2.609, 0.703, 40);
+      for (let i = 0; i < 32; i++) {
+        const a = (i * pi) / 16;
+        // Offset successive sections for a shallow helical bristle pattern.
+        for (let j = 0; j < 7; j++) {
+          const theta = a + j * 0.069;
+          const points = [
+            [0.65, -0.07],
+            [0.956, -0.102],
+            [0.975, 0.051],
+            [0.71, 0.032],
+          ];
+          profile(
+            i % 4 === 0 ? highlight : i % 2 === 0 ? navy : blue,
+            (j - 3) * 0.379,
+            0.378,
+            points.map(([r, d]) => [
+              r * Math.cos(theta) - d * Math.sin(theta),
+              r * Math.sin(theta) + d * Math.cos(theta),
+            ]),
+          );
+        }
+      }
+      tube(steel, 0, 0, 0, "z", 2.753, 0.379);
+      tube(gun, 0, 0, 0, "z", 3.412, 0.186);
+      tube(steel, 0, 0, 1.813, "z", 0.131, 0.227);
+      tube(black, 0, 0, 1.903, "z", 0.056, 0.079, 6);
+      finish("roller");
+      tube(chrome, 0, 0, 0, "z", 0.123, 0.227);
+      tube(gun, 0, 0, 0.078, "z", 0.08, 0.104, 6);
+      finish("drive");
+      box(amber, 0, 0, 0, 0.128, 0.105, 0.133, 0.033);
+      finish("crumb");
+      return { vertices: new Float32Array(vertices), pieces };
+    }
+
     const axles = [-2.78, 1.32, 2.94];
 
     // Longitudinal rails, crossmembers, suspension, fuel tanks and bumper.
@@ -611,13 +781,13 @@
   varying vec3 point,n;
   varying vec4 tint;
   uniform vec3 eye;
-  uniform float assembled,unloaded;
+  uniform float assembled,unloaded,travel;
   float soft(float a,float b,float v){return 1.-smoothstep(a,b,v);}
   void main(){
     if(tint.a<0.){
       vec2 p=point.xz;
       float r=length(p);
-      vec2 line=abs(fract(p+.5)-.5);
+      vec2 line=abs(fract(p+.5-vec2(travel,0.))-.5);
       float grid=soft(.0,.023,min(line.x,line.y))*.16;
       float base=soft(4.,9.,r);
       float ring=soft(.0,.022,abs(r-5.35))*.53;
@@ -630,6 +800,12 @@
       float contact=soft(.08,.94,length(vec2(edge*1.35,axle)));
       float pile=soft(.45,1.32,length((p-vec2(5.98,0.))/vec2(2.54,2.14)));
       shadow=max(shadow,pile*unloaded);
+      if(assembled<0.){
+        edge=abs(abs(p.y)-1.75);
+        contact=soft(.01,.95,length(vec2(edge*1.7,p.x-1.93)));
+        shadow=soft(.17,1.15,length(p/vec2(4.,2.1)));
+        stroke=grid*1.48;
+      }
       vec3 surface=mix(vec3(.065,.16,.15),vec3(.64,.83,.71),min(stroke,1.));
       float alpha=max(base*(.19+stroke),max(shadow*.88,contact));
       gl_FragColor=vec4(surface*(1.-max(shadow*.88,contact*.99)),min(1.,alpha));
@@ -661,7 +837,7 @@
     }
     // Contact shading under the wheel arches and lower sill.
     float arch=soft(1.34,1.66,point.y)*smoothstep(.73,1.5,point.y);
-    lit*=1.-.19*arch*assembled;
+    lit*=1.-.19*arch*max(assembled,0.);
     lit*=.73+.27*smoothstep(.00,.72,point.y);
     gl_FragColor=vec4(lit,1.);
   }
@@ -767,7 +943,52 @@
     });
     return list;
   }
-  async function renderer(canvas) {
+  function brushCamera(t, orbit, height, aspect) {
+    const a = orbit,
+      b = 0.35;
+    const c = Math.cos(a),
+      s = Math.sin(a),
+      h = Math.cos(b),
+      v = Math.sin(b);
+    const center = 2.27 + height * 0.49;
+    const span = Math.max(8.04 + Math.max(0, height) * 1.1, 10.13 / aspect);
+    return {
+      mat: [c, s * v, -s * h, 0, 0, h, v, 0, s, -c * v, c * h, 0, 0, -center * h, -center * v, 1],
+      eye: [-s * h * 29.41, center + v * 29.41, c * h * 29.41],
+      scale: [2 / (span * aspect), 2 / span],
+    };
+  }
+  function brushPose(t, height) {
+    const speed = 2.17,
+      roll = speed * t;
+    const parts = [
+      ["frame", transform()],
+      ["grip", transform(0, height)],
+      ["roller", transform(-2.05, 0.979, 0, roll * 2.04)],
+      ["drive", transform(-2.05, 2.365, 1.81, roll * 2.04)],
+    ];
+    for (const s of [-1, 1]) {
+      parts.push(["wheel", transform(1.927, 1.093, s * 1.752, roll / 1.083)]);
+      parts.push(["caster", transform(-3.117, 0.245, s * 1.35, roll / 0.244)]);
+    }
+    // Fixed camera frame on the machine. The floor travels backwards,
+    // then the brush feeds particles into the inlet.
+    for (let i = 0; i < 33; i++) {
+      const d = (i * 3.8139 + roll) % 6.68;
+      const pickup = ease(d, 4.76, 6.46),
+        enter = ease(d, 0, 1.12);
+      const z = 1.18 * Math.sin(5.837 * i);
+      const x = -6.32 + d - 0.949 * pickup;
+      const y = 0.063 + 0.19 * pickup + 0.69 * ease(d, 5.82, 6.68);
+      const m = transform(x, y, z, d * 2 + i * 1.2);
+      const scale = (0.52 + 0.45 * Math.cos(i * 0.84) ** 2) * enter * (1 - ease(d, 6.19, 6.68));
+      for (let k = 0; k < 12; k++) m[k] *= scale;
+      parts.push(["crumb", m]);
+    }
+    return parts;
+  }
+
+  async function renderer(canvas, sweeper = false) {
     const gl = canvas.getContext("webgl", {
       alpha: true,
       antialias: true,
@@ -791,11 +1012,11 @@
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const uniforms = {};
-    for (const name of ["model", "view", "eye", "scale", "assembled", "unloaded"])
+    for (const name of ["model", "view", "eye", "scale", "assembled", "unloaded", "travel"])
       uniforms[name] = gl.getUniformLocation(program, name);
-    const geometry = buildTruck();
-    const track = await stoneTrack();
-    const stones = stoneMesh(track);
+    const geometry = buildGeometry(sweeper);
+    const track = sweeper ? null : await stoneTrack();
+    const stones = sweeper ? new Float32Array(0) : stoneMesh(track);
     const translation = new Float32Array(stones.length * 0.3);
     const stoneBuffer = gl.createBuffer();
     const poseId = gl.getAttribLocation(program, "pose");
@@ -836,15 +1057,16 @@
     gl.clearColor(0, 0, 0, 0);
     return function draw(t, orbit = 0, pitch = 0) {
       const { width, height } = canvas;
-      const { mat, eye, scale } = camera(t, orbit, pitch, width / height);
+      const { mat, eye, scale } = (sweeper ? brushCamera : camera)(t, orbit, pitch, width / height);
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(uniforms.view, false, mat);
       gl.uniform2fv(uniforms.scale, scale);
       gl.uniform3fv(uniforms.eye, eye);
-      gl.uniform1f(uniforms.assembled, ease(t, 0.5, 2.3));
+      gl.uniform1f(uniforms.travel, sweeper ? (t * 2.17) % 1 : 0);
+      gl.uniform1f(uniforms.assembled, sweeper ? -1 : ease(t, 0.5, 2.3));
       gl.uniform1f(uniforms.unloaded, ease(t, 7, 8.78));
-      const parts = pose(t, geometry.axles);
+      const parts = sweeper ? brushPose(t, pitch) : pose(t, geometry.axles);
       parts.push(["ground", transform()]);
       layout(0);
       for (const [name, matrix] of parts) {
@@ -852,6 +1074,7 @@
         gl.uniformMatrix4fv(uniforms.model, false, matrix);
         gl.drawArrays(gl.TRIANGLES, part.start, part.count);
       }
+      if (sweeper) return;
       // Stream one translation and spin for each grain, batched in one draw.
       const index = clamp((t - track.start) * 30, 0, track.frames.length - 2);
       const f = Math.floor(index),
@@ -878,6 +1101,181 @@
     };
   }
   const get = (id) => document.getElementById(id);
+  function mountSweeper() {
+    if (!("IntersectionObserver" in window)) return;
+    const surface = get("sweeper"),
+      panel = get("action-view");
+    const bench = panel.parentElement,
+      tabs = bench.querySelector(".bench-tabs");
+    const action = get("show-action"),
+      cad = get("show-cad"),
+      original = bench.querySelector(".model");
+    const movie = get("model-film"),
+      height = get("extension"),
+      play = get("brush-play");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const stopped = () => reduce.matches || document.documentElement.classList.contains("motion-paused");
+    let timer = 0,
+      angle = 0.79,
+      grip = 0,
+      drag = null,
+      visible = false,
+      pending = 0,
+      last = 0,
+      drawScene = null;
+    let playing = !stopped() && !navigator.connection?.saveData,
+      touched = false,
+      interacted = false,
+      slow = 0,
+      lightweight = false;
+    original.addEventListener("pointerdown", () => {
+      interacted = true;
+    });
+    function schedule() {
+      if (!pending && visible && !document.hidden && drawScene && !panel.hidden)
+        pending = requestAnimationFrame(frame);
+    }
+    function frame(now) {
+      pending = 0;
+      if (!visible || document.hidden || !drawScene || panel.hidden) return;
+      if (last && playing && now - last < 32) {
+        schedule();
+        return;
+      }
+      if (playing && last && !lightweight) {
+        slow = now - last > 80 ? slow + 1 : 0;
+        if (slow >= 4) {
+          lightweight = true;
+          size();
+        }
+      }
+      if (playing && last) timer += Math.min(0.11, (now - last) / 1000);
+      last = now;
+      const view = touched ? angle : angle + 0.27 * Math.sin(timer * 0.58);
+      drawScene(timer, view, grip);
+      if (playing) schedule();
+    }
+    function size() {
+      if (panel.hidden) return;
+      const w = surface.clientWidth,
+        h = surface.clientHeight;
+      if (!w || !h) return;
+      const scale = Math.min(
+        Math.max(devicePixelRatio || 1, 1.35),
+        2,
+        Math.sqrt((playing && lightweight ? 200000 : 720000) / (w * h)),
+      );
+      if (surface.width !== Math.round(w * scale)) surface.width = Math.round(w * scale);
+      if (surface.height !== Math.round(h * scale)) surface.height = Math.round(h * scale);
+      schedule();
+    }
+    function choose(show3D) {
+      if (show3D) movie.pause();
+      original.hidden = show3D;
+      panel.hidden = !show3D;
+      action.setAttribute("aria-pressed", String(show3D));
+      cad.setAttribute("aria-pressed", String(!show3D));
+      last = 0;
+      size();
+      if (!stopped())
+        (show3D ? panel : original).animate?.([{ opacity: 0.4 }, { opacity: 1 }], { duration: 320 });
+    }
+    function state() {
+      play.setAttribute("aria-label", playing ? "Pause brush" : "Run brush");
+      play
+        .querySelector("path")
+        .setAttribute("d", playing ? "M5 4h3.3v12H5zM11.7 4H15v12h-3.3z" : "M5 3 16.5 10 5 17Z");
+      last = 0;
+      size();
+    }
+    function holdAngle() {
+      if (touched) return;
+      angle += 0.27 * Math.sin(timer * 0.58);
+      touched = true;
+    }
+    surface.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      holdAngle();
+      drag = { x: e.clientX, a: angle, id: e.pointerId };
+      surface.setPointerCapture(e.pointerId);
+    });
+    surface.addEventListener("pointermove", (e) => {
+      if (drag?.id !== e.pointerId) return;
+      angle = drag.a + ((e.clientX - drag.x) * Math.PI * 2) / surface.clientWidth;
+      schedule();
+    });
+    surface.addEventListener("lostpointercapture", () => {
+      drag = null;
+    });
+    surface.addEventListener("keydown", (e) => {
+      if (!["Home", "ArrowRight", "ArrowLeft", " "].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === " ") {
+        if (!e.repeat) play.click();
+        return;
+      }
+      holdAngle();
+      angle = e.key === "Home" ? 0.79 : angle + ((e.key === "ArrowLeft" ? -1 : 1) * Math.PI) / 12;
+      schedule();
+    });
+    function extension() {
+      grip = (height.valueAsNumber - 45) * 0.016;
+      height.setAttribute("aria-valuetext", height.value + " percent extension");
+      schedule();
+    }
+    height.addEventListener("input", extension);
+    extension();
+    play.addEventListener("click", () => {
+      playing = !playing;
+      state();
+    });
+    action.addEventListener("click", () => choose(true));
+    cad.addEventListener("click", () => choose(false));
+    const follow = () => {
+      playing = !stopped();
+      state();
+    };
+    document.querySelector(".motion-toggle").addEventListener("click", follow);
+    reduce.addEventListener("change", follow);
+    document.addEventListener("visibilitychange", () => {
+      last = 0;
+      schedule();
+    });
+    surface.addEventListener("webglcontextlost", () => {
+      drawScene = null;
+      tabs.hidden = true;
+      choose(false);
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(size).observe(surface);
+    else addEventListener("resize", size);
+    const prepare = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        prepare.disconnect();
+        try {
+          drawScene = await renderer(surface, true);
+          if (!drawScene) return;
+          tabs.hidden = false;
+          state();
+          choose(!interacted && !original.contains(document.activeElement));
+        } catch {
+          drawScene = null;
+          tabs.hidden = true;
+          original.hidden = false;
+          panel.hidden = true;
+        }
+      },
+      { rootMargin: "450px 0px" },
+    );
+    prepare.observe(bench);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      last = 0;
+      schedule();
+    }).observe(bench);
+  }
+  mountSweeper();
+
   const studio = get("truck-studio"),
     slot = studio.parentElement;
   const canvas = get("truck-view"),
