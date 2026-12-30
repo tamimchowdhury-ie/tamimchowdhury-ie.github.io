@@ -2,6 +2,113 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // Each tooth is a mirrored involute. Both wheels have a module of 4,
+  // so the 24 and 14 tooth pitch circles touch at a separation of 76.
+  function toothProfile(count) {
+    const pitch = count * 2;
+    const root = pitch - 5,
+      tip = pitch + 4;
+    const pressure = Math.PI / 9;
+    const base = pitch * Math.cos(pressure);
+    const pitchAngle = (2 * Math.PI) / count;
+    const halfWidth = pitchAngle / 4 + Math.tan(pressure) - pressure;
+    const points = [];
+    function add(r, a) {
+      points.push((r * Math.cos(a)).toFixed(2) + " " + (r * Math.sin(a)).toFixed(2));
+    }
+    for (let i = 0; i < count; i++) {
+      const angle = i * pitchAngle;
+      for (const side of [-1, 1]) {
+        if (side < 0) add(root, angle - halfWidth);
+        for (let j = 0; j <= 5; j++) {
+          const r = base + ((tip - base) * (side < 0 ? j : 5 - j)) / 5;
+          const a = Math.acos(base / r);
+          add(r, angle + side * (halfWidth - Math.tan(a) + a));
+        }
+        if (side > 0) add(root, angle + halfWidth);
+      }
+    }
+    return "M" + points.join("L") + "Z";
+  }
+  $(".driver .teeth").setAttribute("d", toothProfile(24));
+  $(".pinion .teeth").setAttribute("d", toothProfile(14));
+  document.documentElement.classList.add("gears-ready");
+
+  const motionButton = $(".motion-toggle");
+  let paused = false;
+  try {
+    paused = localStorage.getItem("portfolio-motion") === "paused";
+  } catch {
+    /* Storage is optional. */
+  }
+  const motionOff = () => reducedMotion.matches || paused;
+  function updateMotion() {
+    const label = paused ? "Resume animations" : "Pause animations";
+    motionButton.hidden = reducedMotion.matches;
+    motionButton.setAttribute("aria-label", label);
+    document.documentElement.classList.toggle("motion-paused", paused);
+    if (motionOff()) {
+      document.documentElement.classList.add("skip-intro");
+      $(".needle").style.removeProperty("--dial");
+      document.getAnimations?.().forEach((a) => {
+        if (a.id === "entrance") a.finish();
+      });
+    }
+  }
+  motionButton.addEventListener("click", () => {
+    paused = !paused;
+    updateMotion();
+    try {
+      localStorage.setItem("portfolio-motion", paused ? "paused" : "running");
+    } catch {}
+  });
+  reducedMotion.addEventListener("change", updateMotion);
+  updateMotion();
+  if ("IntersectionObserver" in window) {
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries)
+          target.classList.toggle("offstage", !isIntersecting);
+      },
+      { rootMargin: "60px" },
+    );
+    visibility.observe($(".portrait-wrap"));
+    visibility.observe($(".conveyor"));
+  }
+
+  // A visitor may arrive at #research or #photography. Always share the home URL.
+  const share = $("#share");
+  const shareLabel = share.querySelector("span");
+  const shareLink = $("#share-link");
+  shareLink.value = $('link[rel="canonical"]').href;
+  share.hidden = false;
+  let shareReset;
+  share.addEventListener("click", async () => {
+    clearTimeout(shareReset);
+    shareLabel.textContent = "Share portfolio";
+    shareLink.hidden = true;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url: shareLink.value });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareLink.value);
+      shareLabel.textContent = "Link copied";
+      shareReset = setTimeout(() => {
+        shareLabel.textContent = "Share portfolio";
+      }, 2700);
+    } catch {
+      shareLink.hidden = false;
+      shareLink.focus();
+      shareLink.select();
+      shareLabel.textContent = "Copy this link";
+    }
+  });
+
   const menu = $(".menu");
   const nav = $("#nav");
 
@@ -62,7 +169,7 @@
     caption.textContent = item.title;
     const last = stage.querySelector("img:last-child");
     stage.replaceChildren(...(last ? [last, image] : [image]));
-    if (reducedMotion.matches || !image.animate) {
+    if (motionOff() || !image.animate) {
       last?.remove();
       return;
     }
@@ -267,6 +374,9 @@
     $(".model-error").hidden = false;
     stepName.textContent = "CAD";
   }
+  motionButton.addEventListener("click", () => {
+    if (paused) film.pause();
+  });
   if (film.canPlayType('video/mp4; codecs="avc1.42E01E"')) {
     film.controls = false;
     controls.hidden = false;
@@ -297,7 +407,7 @@
           if (
             entry.intersectionRatio < 0.7 ||
             interacted ||
-            reducedMotion.matches ||
+            motionOff() ||
             document.hidden ||
             navigator.connection?.saveData ||
             document.querySelector("dialog[open]")
@@ -370,7 +480,7 @@
   hero.addEventListener(
     "pointermove",
     (e) => {
-      if (reducedMotion.matches || !pointer.matches) return;
+      if (motionOff() || !pointer.matches) return;
       const rect = hero.getBoundingClientRect();
       const angle = 25 + ((e.clientX - rect.left) / rect.width) * 54;
       dial.style.setProperty("--dial", angle.toFixed(1) + "deg");
@@ -418,7 +528,7 @@
           if (!entry.isIntersecting) continue;
           const node = entry.target;
           observer.unobserve(node);
-          if (reducedMotion.matches || node.matches(":focus-within")) continue;
+          if (motionOff() || node.matches(":focus-within")) continue;
           const photo = node.classList.contains("photograph");
           const start = photo
             ? { clipPath: "inset(0 0 22% 0)", opacity: 0.1, transform: "translateY(14px)" }
@@ -426,6 +536,7 @@
           const end = { opacity: 1, transform: "translateY(0)" };
           if (photo) end.clipPath = "inset(0 0 0 0)";
           const anim = node.animate([start, end], {
+            id: "entrance",
             duration: photo ? 760 : 600,
             delay: Math.min(order++, 3) * 65,
             easing: "cubic-bezier(.22,.74,.18,1)",
