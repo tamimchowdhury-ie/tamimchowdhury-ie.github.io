@@ -8,21 +8,36 @@
       name="description"
       content="Portfolio of Md. Tamim Hossain Chowdhury, an Industrial and Production Engineering undergraduate in Dhaka, Bangladesh."
     />
-    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="style.css?v=7" />
+    <meta name="theme-color" content="#173e32" />
+    <link rel="icon" href="monogram.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://tamimchowdhury-ie.github.io/" />
+    <meta property="og:title" content="Tamim Chowdhury | Industrial &amp; Production Engineering" />
+    <meta
+      property="og:description"
+      content="Explore my SweepMate prototype, engineering designs and research on heat stress in Bangladesh’s garment industry."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tamimchowdhury-ie.github.io/" />
+    <meta property="og:image" content="https://tamimchowdhury-ie.github.io/profile-professional.webp" />
+    <meta property="og:image:alt" content="Md. Tamim Hossain Chowdhury" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="header">
       <div class="nav-wrap">
-        <a class="brand" href="#home">TAMIM<span>.</span></a>
+        <a class="brand" href="#home" aria-label="Tamim, home"
+          ><img src="monogram.svg" width="32" height="32" alt="" />Tamim<span>.</span></a
+        >
         <button class="menu" aria-controls="nav" aria-label="Open navigation" aria-expanded="false">
           Menu
           <span aria-hidden="true"></span>
         </button>
         <nav id="nav" aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#experience">Experience</a>
           <a href="#projects">Projects</a>
+          <a href="#research">Research</a>
+          <a href="#experience">Experience</a>
+          <a href="#about">About</a>
           <a href="#photography">Photography</a>
           <a class="nav-contact" href="#contact">
             Contact
@@ -56,8 +71,8 @@
             <span class="name-line"><em>Chowdhury.</em></span>
           </h1>
           <p class="lead">
-            Industrial &amp; Production Engineering undergraduate with a focus on supply chain, production
-            planning and inventory management.
+            I study <strong>Industrial &amp; Production Engineering</strong> at AUST. I design tools in
+            SolidWorks and manage inventory and deliveries for a jersey business I co-founded.
           </p>
           <div class="actions">
             <a class="btn primary" href="#projects">
@@ -72,7 +87,7 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
-                <path d="M3 12h18m-7-7 7 7-7 7" />
+                <path d="M12 3v18m-7-7 7 7 7-7" />
               </svg>
             </a>
             <a class="btn secondary" href="Tamim_Chowdhury_CV.pdf" download>
@@ -129,6 +144,10 @@
           <svg class="draft" viewBox="0 0 500 500" fill="none" stroke="currentColor" aria-hidden="true">
             <circle class="arc" cx="250" cy="250" r="234" pathLength="1" />
             <circle class="ticks" cx="250" cy="250" r="227" stroke-width="7" stroke-dasharray=".85 9.055" />
+            <g class="needle">
+              <path d="M250 9v23" stroke-width="2.2" />
+              <circle cx="250" cy="16" r="5" fill="currentColor" />
+            </g>
             <path d="M2 250h496M250 2v496M84 84l332 332M84 416 416 84" stroke-dasharray="5 5" />
             <path d="M6 250h20M474 250h20M250 6v20M250 474v20M10 244v12m480-12v12M244 10h12m-12 480h12" />
           </svg>
@@ -142,51 +161,440 @@
             />
           </div>
           <div class="portrait-note">
-            <span>ENGINEERING UNDERGRADUATE</span>
+            <span class="degree">ENGINEERING UNDERGRADUATE</span><span class="gpa">CGPA · 3.85 / 4.00</span>
             <strong>AUST · Class of 2027</strong>
           </div>
         </div>
       </section>
-      <section class="stat-band">
-        <div class="contained stats">
-          <div>
-            <strong>3.85<small>/4.00</small></strong>
-            <span>University CGPA</span>
+      <div class="index-band">
+        <div class="contained work-index">
+          <a href="#projects"
+            ><span>Featured project</span><strong>SweepMate</strong
+            ><svg
+              aria-hidden="true"
+              class="icon"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.65"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M5 5l14 14H6m13 0V6" /></svg
+          ></a>
+          <a href="#research"
+            ><span>Ongoing thesis</span><strong>Heat stress at work</strong
+            ><svg
+              aria-hidden="true"
+              class="icon"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.65"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M5 5l14 14H6m13 0V6" /></svg
+          ></a>
+          <a href="#about"
+            ><span>University CGPA</span><strong>3.85 <small>/ 4.00</small></strong
+            ><svg
+              aria-hidden="true"
+              class="icon"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.65"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M5 5l14 14H6m13 0V6" /></svg
+          ></a>
+        </div>
+      </div>
+      <section class="section contained" id="projects" aria-label="Engineering projects">
+        <article class="feature" id="sweepmate">
+          <div class="section-intro">
+            <p class="overline">Product design</p>
+            <h2>Sweep<em>Mate</em></h2>
+            <p class="byline">Fall 2024 <span>·</span> Team of three <span>·</span> SolidWorks</p>
+            <p>
+              Our team built a prototype to sweep and vacuum in one pass. A rotating brush guides debris
+              toward the vacuum intake. The adjustable handle lets each user choose a comfortable height.
+            </p>
+            <p>
+              We used the Kano model to sort customer needs and prioritize cleaning performance, reliability
+              and ease of use.
+            </p>
+            <div class="feature-actions">
+              <a id="film-link" href="projects-sweepmate-assembly.mp4"
+                ><svg
+                  aria-hidden="true"
+                  class="icon play"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path d="M7 4l13 8-13 8z" />
+                </svg>
+                Full animation <span>0:28</span></a
+              >
+              <button type="button" data-open="sweepmate" aria-haspopup="dialog">
+                <svg
+                  aria-hidden="true"
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4" />
+                </svg>
+                CAD views
+              </button>
+            </div>
           </div>
-          <div>
-            <strong>
-              8
-              <small>days</small>
-            </strong>
-            <span>Industrial field exposure</span>
+          <div class="model" role="group" aria-label="Explore the SweepMate assembly">
+            <div class="model-top">
+              <span class="model-id">SweepMate &nbsp; / &nbsp; Assembly</span><span id="step">Assembled</span>
+            </div>
+            <div class="viewport">
+              <video
+                id="model-film"
+                aria-label="SweepMate exploded view showing the wheels, brush, intake, handle and vacuum unit separating from the frame"
+                poster="sweepmate-assembled.webp"
+                src="sweepmate-exploded.mp4"
+                width="1024"
+                height="576"
+                muted
+                playsinline
+                preload="none"
+                controls
+              ></video>
+            </div>
+            <div class="model-controls" hidden>
+              <button type="button" id="toggle-film" aria-label="Play exploded view">
+                <svg
+                  aria-hidden="true"
+                  class="icon play"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path d="M7 4l13 8-13 8z" /></svg
+                ><svg
+                  aria-hidden="true"
+                  class="icon pause"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path d="M8 5v14M16 5v14" />
+                </svg>
+              </button>
+              <div class="track">
+                <input
+                  type="range"
+                  aria-label="Assembly position"
+                  aria-describedby="model-hint"
+                  id="assembly"
+                  min="0"
+                  max="100"
+                  value="0"
+                  step="1"
+                />
+                <div class="track-labels">
+                  <button type="button" data-pos="0">Assembled</button
+                  ><button type="button" data-pos="100">Exploded</button>
+                </div>
+              </div>
+            </div>
+            <div class="model-error" role="status" hidden>
+              Preview unavailable. <a href="projects-sweepmate-assembly.mp4">Open the full animation</a>.
+            </div>
+            <p id="model-hint" class="visually-hidden">
+              Drag the slider or use the arrow keys to separate the components.
+            </p>
           </div>
-          <div>
-            <strong>2021</strong>
-            <span>Co-founded Jersey Junction BD</span>
+        </article>
+        <div class="studies">
+          <div class="studies-heading"><h3>More design work</h3></div>
+          <div class="study-grid">
+            <article class="study">
+              <button
+                type="button"
+                data-open="shovel"
+                aria-haspopup="dialog"
+                aria-label="Open Ergonomic shovel gallery"
+              >
+                <span class="cover"
+                  ><img
+                    src="projects-shovel-front.webp"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Shovel with two handles and a curved blade" /><span class="zoom"
+                    ><svg
+                      aria-hidden="true"
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      fill="none"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    >
+                      <path d="M14 4h6v6m-6 0 6-6M4 14v6h6m-6 0 6-6" /></svg></span
+                ></span>
+                <span class="kind"
+                  >Human factors<span
+                    ><svg
+                      aria-hidden="true"
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      fill="none"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    >
+                      <path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4" /></svg
+                    >3 views</span
+                  ></span
+                >
+                <span class="study-name">Ergonomic shovel</span>
+              </button>
+              <p>
+                I explored how a rotating handle, adjustable shaft and curved blade could make digging more
+                comfortable.
+              </p>
+            </article>
+            <article class="study">
+              <button
+                type="button"
+                data-open="workstation"
+                aria-haspopup="dialog"
+                aria-label="Open Industrial workstation gallery"
+              >
+                <span class="cover"
+                  ><img
+                    src="projects-workstation-perspective.webp"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Isometric view of a workstation with a desk, chair and machine" /><span class="zoom"
+                    ><svg
+                      aria-hidden="true"
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      fill="none"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    >
+                      <path d="M14 4h6v6m-6 0 6-6M4 14v6h6m-6 0 6-6" /></svg></span
+                ></span>
+                <span class="kind"
+                  >Ergonomics<span
+                    ><svg
+                      aria-hidden="true"
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      fill="none"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    >
+                      <path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4" /></svg
+                    >8 views</span
+                  ></span
+                >
+                <span class="study-name">Industrial workstation</span>
+              </button>
+              <p>
+                I modeled the machine, work surfaces and seating together to examine access to tools, lighting
+                and safety equipment.
+              </p>
+            </article>
+            <article class="study">
+              <button
+                type="button"
+                data-open="layout"
+                aria-haspopup="dialog"
+                aria-label="Open Facility layout gallery"
+              >
+                <span class="cover"
+                  ><img
+                    src="projects-facility-layout-floor-plan.webp"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Technical drawing of workstations in a floor plan" /><span class="zoom"
+                    ><svg
+                      aria-hidden="true"
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      fill="none"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    >
+                      <path d="M14 4h6v6m-6 0 6-6M4 14v6h6m-6 0 6-6" /></svg></span
+                ></span>
+                <span class="kind"
+                  >Plant planning<span
+                    ><svg
+                      aria-hidden="true"
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      fill="none"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    >
+                      <path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4" /></svg
+                    >1 plan</span
+                  ></span
+                >
+                <span class="study-name">Facility layout</span>
+              </button>
+              <p>
+                I mapped the workstations, equipment, windows and air conditioners in a single floor plan.
+              </p>
+            </article>
+          </div>
+          <div class="additional">
+            <h4>Dump truck</h4>
+            <p>I modeled and assembled a dump truck in SolidWorks as an individual CAD project.</p>
+          </div>
+        </div>
+      </section>
+      <section class="section dark" id="research">
+        <div class="contained thesis">
+          <div class="section-intro">
+            <p class="overline">Thesis · In progress</p>
+            <h2>How does heat affect <em>garment workers’ productivity?</em></h2>
+            <p>
+              I’m studying how heat exposure affects workers’ health and productivity in Bangladesh’s garment
+              factories.
+            </p>
+            <p>
+              I’ve identified eight possible ways to reduce heat exposure. I plan to compare them on health,
+              productivity, cost and sustainability.
+            </p>
+            <details>
+              <summary>Full thesis title</summary>
+              <p>
+                Occupational Productivity Loss Due to Climate Change-Induced Heat Stress in Bangladesh’s
+                Ready-Made Garments Sector
+              </p>
+            </details>
+          </div>
+          <div class="research-method">
+            <h3>Proposed research methods</h3>
+            <ol>
+              <li>
+                <div>
+                  <strong>Delphi</strong>
+                  <p>Ask experts which measures are practical for garment factories.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Fuzzy AHP</strong>
+                  <p>Estimate how much weight to give each of the four criteria.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>TOPSIS</strong>
+                  <p>Rank the measures by how closely they match the ideal outcome.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="experience">
+        <div class="contained">
+          <div class="section-intro">
+            <p class="overline">EXPERIENCE</p>
+            <h2>From orders to <em>the factory floor.</em></h2>
+            <p class="section-description">
+              I co-founded a jersey business in 2021. In 2026, I spent eight days visiting food and textile
+              manufacturers.
+            </p>
+          </div>
+          <div class="timeline">
+            <article>
+              <div class="date">2021 – Present</div>
+              <div class="event">
+                <p class="kicker">Entrepreneurship</p>
+                <h3>Co-Founder, Jersey Junction BD</h3>
+                <p>
+                  I coordinate procurement, manage inventory and arrange deliveries. Our Facebook page has
+                  about 1,100 followers.
+                </p>
+              </div>
+            </article>
+            <article>
+              <div class="date">Jun 8–10, 2026</div>
+              <div class="event">
+                <p class="kicker">Industrial visit · 3 days</p>
+                <h3>Mim Sharat Flour, Fortified Rice Kernel and Mixing Mill</h3>
+                <p>
+                  At Unit 1, I collected milling and rice blending data and documented material flow and
+                  quality checks.
+                </p>
+              </div>
+            </article>
+            <article>
+              <div class="date">Jan 31 – Feb 4, 2026</div>
+              <div class="event">
+                <p class="kicker">Industrial visit · 5 days</p>
+                <h3>AB.R–Masafi Group</h3>
+                <p>
+                  I visited Masafi Bread &amp; Biscuits Industries Ltd., Masafi Flour Mills Ltd. and
+                  AB.R-Spinning Mills Ltd. I spoke with engineers and documented how each facility schedules
+                  production, handles stock and distributes products.
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="experience-photos">
+            <h3>Field experience &amp; workshop</h3>
+            <div class="media-strip" data-media="industrial"></div>
           </div>
         </div>
       </section>
       <section class="contained section" id="about">
         <div class="section-intro">
           <p class="overline">ABOUT ME</p>
-          <h2>
-            Curiosity, systems
-            <br />
-            and
-            <em>practical solutions.</em>
-          </h2>
+          <h2>My path into <em>engineering.</em></h2>
         </div>
         <div class="about-grid">
           <div class="prose">
             <p>
-              I am pursuing a B.Sc. in Industrial and Production Engineering at Ahsanullah University of
-              Science and Technology. I am interested in how organizations improve the way products are
-              planned, made and delivered.
+              At Jersey Junction BD, I see how a stock decision affects the date we can promise a customer.
+              That connection is what draws me to supply chain management, production planning and inventory
+              control.
             </p>
             <p>
-              My experience combines industrial observation, business operations, engineering design and
-              research. Beyond engineering, photography is a hobby that lets me explore the world from a
-              different perspective.
+              At Ahsanullah University of Science and Technology, I study these questions through industrial
+              and production engineering. Outside my coursework, I enjoy
+              <a href="#photography">photography</a>.
             </p>
             <div class="about-photo media-strip" data-media="casual"></div>
           </div>
@@ -208,198 +616,6 @@
               <p>Politecnico di Torino, Italy</p>
             </article>
           </div>
-        </div>
-      </section>
-      <section class="dark section" id="experience">
-        <div class="contained">
-          <div class="section-intro">
-            <p class="overline">EXPERIENCE</p>
-            <h2>
-              Learning through
-              <em>real operations.</em>
-            </h2>
-            <p class="section-description">
-              Entrepreneurship and hands-on industrial exposure in FMCG and textile manufacturing.
-            </p>
-          </div>
-          <div class="timeline">
-            <article>
-              <div class="date">2021 – Present</div>
-              <div class="event">
-                <p class="kicker">Entrepreneurship</p>
-                <h3>Co-Founder, Jersey Junction BD</h3>
-                <p>
-                  Co-founded a jersey business with about 1,100 Facebook followers. Coordinate procurement,
-                  inventory management, order fulfillment and delivery logistics.
-                </p>
-              </div>
-            </article>
-            <article>
-              <div class="date">Jun 8–10, 2026</div>
-              <div class="event">
-                <p class="kicker">Industrial visit · 3 days</p>
-                <h3>Mim Sharat Flour, Fortified Rice Kernel and Mixing Mill</h3>
-                <p>
-                  Collected milling and rice blending data and documented material flow and quality checks at
-                  Unit 1.
-                </p>
-              </div>
-            </article>
-            <article>
-              <div class="date">Jan 31 – Feb 4, 2026</div>
-              <div class="event">
-                <p class="kicker">Industrial visit · 5 days</p>
-                <h3>AB.R–Masafi Group</h3>
-                <p>
-                  Visited Masafi Bread &amp; Biscuits Industries Ltd., Masafi Flour Mills Ltd. and
-                  AB.R-Spinning Mills Ltd. Documented production scheduling, inventory handling and
-                  distribution after discussions with engineers.
-                </p>
-              </div>
-            </article>
-          </div>
-          <div class="experience-photos">
-            <h3>Field experience &amp; workshop</h3>
-            <div class="media-strip" data-media="industrial"></div>
-          </div>
-        </div>
-      </section>
-      <section class="contained section" id="projects">
-        <div class="section-intro">
-          <p class="overline">ENGINEERING &amp; RESEARCH</p>
-          <h2>
-            Ideas into
-            <em>application.</em>
-          </h2>
-          <p class="section-description">
-            Selected product design, ergonomics, facility planning and research work.
-          </p>
-        </div>
-        <div class="project-grid">
-          <article class="project featured sweep-feature">
-            <div class="project-body">
-              <span class="tag">Fall 2024 · Team of 3</span>
-              <h3>SweepMate — Floor Cleaning System</h3>
-              <p>
-                Designed and built a floor-cleaning prototype combining a rotating brush, vacuum intake and
-                adjustable handle. Used the Kano Model to analyze customer needs and prioritize core
-                performance, reliability and usability.
-              </p>
-              <div class="chips">
-                <span>SolidWorks</span>
-                <span>Product design</span>
-                <span>Kano Model</span>
-              </div>
-              <div class="media-strip" data-media="sweepmate"></div>
-            </div>
-            <div class="video-wrap">
-              <video
-                controls
-                preload="none"
-                playsinline
-                poster="projects-sweepmate-perspective.webp"
-                aria-label="SweepMate assembly and exploded-view animation"
-              >
-                <source src="projects-sweepmate-assembly.mp4" type="video/mp4" />
-                Your browser does not support video.
-              </video>
-              <p>CAD assembly &amp; exploded-view animation · 28 sec</p>
-            </div>
-          </article>
-          <article class="project">
-            <div class="media-strip project-gallery" data-media="shovel"></div>
-            <div class="project-body">
-              <span class="tag">Ergonomics · CAD design</span>
-              <h3>Ergonomic Shovel</h3>
-              <p>
-                Hand-tool design exploring an adjustable shaft, rotatable handle, grip zones and curved blade
-                geometry to improve comfort and usability.
-              </p>
-              <div class="chips">
-                <span>Human factors</span>
-                <span>Product design</span>
-              </div>
-            </div>
-          </article>
-          <article class="project">
-            <div class="media-strip project-gallery" data-media="workstation"></div>
-            <div class="project-body">
-              <span class="tag">Industrial engineering · 3D design</span>
-              <h3>Industrial Workstation Design</h3>
-              <p>
-                A modeled work area integrating machine placement, seating, work surfaces, task lighting,
-                storage and safety features.
-              </p>
-              <div class="chips">
-                <span>Workstation design</span>
-                <span>Ergonomics</span>
-                <span>CAD</span>
-              </div>
-            </div>
-          </article>
-          <article class="project">
-            <div class="media-strip project-gallery" data-media="layout"></div>
-            <div class="project-body">
-              <span class="tag">Technical drawing · Facility planning</span>
-              <h3>Facility Layout Planning</h3>
-              <p>
-                A technical floor plan showing the arrangement of workstations, equipment, windows and
-                air-conditioning positions.
-              </p>
-              <div class="chips">
-                <span>Layout planning</span>
-                <span>CAD drawing</span>
-              </div>
-            </div>
-          </article>
-          <article class="project text-project">
-            <div class="project-body">
-              <span class="tag">Individual CAD project</span>
-              <h3>Dump Truck</h3>
-              <p>Modeled and assembled a dump truck in SolidWorks.</p>
-              <div class="chips">
-                <span>CAD</span>
-                <span>3D assembly</span>
-              </div>
-            </div>
-          </article>
-          <article class="project research featured">
-            <div class="project-body">
-              <span class="tag">Ongoing thesis · Research</span>
-              <h3>
-                Occupational Productivity Loss Due to Climate Change-Induced Heat Stress in Bangladesh’s
-                Ready-Made Garments Sector
-              </h3>
-              <p>
-                Investigating the effects of occupational heat exposure on worker health and productivity in
-                the garment industry. The study aims to identify and prioritize practical mitigation measures,
-                considering health, productivity, cost and sustainability.
-              </p>
-              <div class="chips">
-                <span>Occupational heat stress</span>
-                <span>Decision analysis</span>
-                <span>Productivity</span>
-              </div>
-            </div>
-            <div class="research-method">
-              <h4>Proposed research approach</h4>
-              <ol>
-                <li>
-                  <strong>Delphi</strong>
-                  <span>Identify and validate mitigation options</span>
-                </li>
-                <li>
-                  <strong>Fuzzy AHP</strong>
-                  <span>Weight evaluation criteria</span>
-                </li>
-                <li>
-                  <strong>TOPSIS</strong>
-                  <span>Rank candidate interventions</span>
-                </li>
-              </ol>
-              <p>8 potential interventions identified; research is ongoing.</p>
-            </div>
-          </article>
         </div>
       </section>
       <section class="skills section" id="skills">
@@ -456,17 +672,17 @@
           <article>
             <span>2018 – Present</span>
             <h3>BADHAN</h3>
-            <p>Member; help organize blood donation drives near the University of Dhaka.</p>
+            <p>I help organize blood donation drives near the University of Dhaka.</p>
           </article>
           <article>
             <span>2019</span>
             <h3>Dhaka College Math Club</h3>
-            <p>Founding member and organizer of the National English Language Olympiad in 2019.</p>
+            <p>I helped found the club and organize the 2019 National English Language Olympiad.</p>
           </article>
           <article>
             <span>2021 – Present</span>
             <h3>Community initiatives</h3>
-            <p>Coordinate winter clothing drives in Azimpur, Dhaka.</p>
+            <p>I coordinate winter clothing drives in Azimpur, Dhaka.</p>
           </article>
         </div>
         <div class="language">
@@ -528,9 +744,37 @@
             <em>connect.</em>
           </h2>
           <p>
-            Get in touch about industrial engineering, supply chain, research or professional opportunities.
+            I’d be glad to discuss opportunities in production planning, supply chain management or industrial
+            engineering research.
           </p>
-          <a class="btn primary" href="mailto:tamimhossain.chowdhury.ie@gmail.com">Send me an email</a>
+          <a class="btn primary" href="mailto:tamimhossain.chowdhury.ie@gmail.com"
+            >Email me
+            <svg
+              aria-hidden="true"
+              class="icon"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.65"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M3 5h18v14H3zM3 6l9 7 9-7" /></svg
+          ></a>
+          <button type="button" class="copy-email" hidden>
+            <svg
+              aria-hidden="true"
+              class="icon"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.65"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M8 8h12v13H8zM15 5V3H4v13h1" /></svg
+            ><span>Copy email</span></button
+          ><span class="visually-hidden" id="copy-status" role="status"></span>
         </div>
         <div class="contact-links">
           <a href="mailto:tamimhossain.chowdhury.ie@gmail.com">
@@ -568,6 +812,33 @@
         </a>
       </div>
     </footer>
+    <dialog id="cinema" aria-label="SweepMate assembly animation">
+      <div class="viewer-top">
+        <span>SweepMate · CAD assembly</span
+        ><button type="button" aria-label="Close video" autofocus>
+          <svg
+            aria-hidden="true"
+            class="icon"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.65"
+            fill="none"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M5 5l14 14M19 5 5 19" />
+          </svg>
+        </button>
+      </div>
+      <video
+        controls
+        playsinline
+        preload="none"
+        aria-label="SweepMate rotating, disassembling and coming back together"
+        poster="sweepmate-assembled.webp"
+      ></video>
+      <p class="film-error" hidden><a href="projects-sweepmate-assembly.mp4">Open the original video</a></p>
+    </dialog>
     <dialog id="lightbox" aria-label="Image viewer" aria-describedby="viewer-caption">
       <div class="viewer-top">
         <div id="viewer-count"></div>
@@ -634,6 +905,6 @@
       </svg>
     </template>
     <script src="gallery.js?v=6"></script>
-    <script src="script.js?v=6"></script>
+    <script src="script.js?v=7"></script>
   </body>
 </html>

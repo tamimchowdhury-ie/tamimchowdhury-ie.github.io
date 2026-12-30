@@ -84,6 +84,7 @@
   }
 
   function openViewer(items, start) {
+    $("#model-film").pause();
     album = items;
     index = start;
     prev.hidden = next.hidden = album.length < 2;
@@ -140,7 +141,10 @@
       button.type = "button";
       button.className = art ? "photograph" : "media-tile";
       button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-label", "View " + item.title + ". " + item.alt);
+      button.setAttribute(
+        "aria-label",
+        "View " + item.title + (item.title === item.alt ? "" : ". " + item.alt),
+      );
       const img = new Image();
       img.alt = item.alt;
       img.loading = "lazy";
@@ -163,6 +167,247 @@
   renderAlbum($("#gallery"), media.photography, true);
   $(".open-series").addEventListener("click", () => openViewer(media.photography, 0));
 
+  // Album cover buttons retain access to every original drawing.
+  document.querySelectorAll("[data-open]").forEach((button) => {
+    const set = media[button.dataset.open];
+    button.addEventListener("click", () => openViewer(set, 0));
+  });
+
+  // An excerpt of the actual CAD recording, with the original linked below.
+  const film = $("#model-film");
+  const toggle = $("#toggle-film");
+  const slider = $("#assembly");
+  const controls = $(".model-controls");
+  const filmLink = $("#film-link");
+  const cinema = $("#cinema");
+  const full = $("#cinema video");
+  let desired = null,
+    interacted = false,
+    paint;
+  const stepName = $("#step");
+  function updateDisplay(percent) {
+    const name =
+      percent >= 98
+        ? "Exploded"
+        : percent > 85
+          ? "Vacuum unit"
+          : percent > 64
+            ? "Handle"
+            : percent > 43
+              ? "Intake"
+              : percent > 25
+                ? "Brush"
+                : percent > 2
+                  ? "Wheels"
+                  : "Assembled";
+    if (stepName.textContent !== name) stepName.textContent = name;
+    slider.value = percent;
+    slider.setAttribute("aria-valuetext", name + ", " + Math.round(percent) + "%");
+    slider.style.setProperty("--fill", percent + "%");
+  }
+  function sync() {
+    if (desired === null && Number.isFinite(film.duration) && film.duration > 0) {
+      updateDisplay(Math.round((100 * film.currentTime) / film.duration));
+    }
+    toggle.classList.toggle("playing", !film.paused);
+    toggle.setAttribute(
+      "aria-label",
+      film.paused ? (film.ended ? "Replay exploded view" : "Play exploded view") : "Pause exploded view",
+    );
+    cancelAnimationFrame(paint);
+    if (!film.paused && !film.ended) paint = requestAnimationFrame(sync);
+  }
+  // Some network caches serve the MP4 without byte ranges. On those
+  // connections only, give the player a seekable local copy of the clip.
+  let buffering = false;
+  async function applyPosition() {
+    if (desired === null || buffering || !Number.isFinite(film.duration)) return;
+    const ranges = film.seekable;
+    if (desired > 0 && (!ranges.length || ranges.end(ranges.length - 1) === 0) && /^https?:/.test(film.src)) {
+      buffering = true;
+      controls.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch(film.src);
+        if (!response.ok) throw new Error("Preview unavailable");
+        const copy = URL.createObjectURL(await response.blob());
+        film.src = copy;
+        film.preload = "auto";
+        film.load();
+      } catch {
+        unavailable();
+      } finally {
+        buffering = false;
+        controls.removeAttribute("aria-busy");
+      }
+      return;
+    }
+    film.currentTime = (desired / 100) * film.duration;
+    desired = null;
+  }
+  function seek(percent) {
+    interacted = true;
+    film.pause();
+    desired = percent;
+    updateDisplay(percent);
+    if (film.readyState > 0) applyPosition();
+    else if (film.preload !== "auto") {
+      film.preload = "auto";
+      film.load();
+    }
+  }
+  function startFilm() {
+    if (film.ended || film.duration - film.currentTime < 0.06) film.currentTime = 0;
+    film.play().catch(() => {
+      if (film.error) unavailable();
+      else sync();
+    });
+  }
+  function unavailable() {
+    controls.hidden = true;
+    $(".model-error").hidden = false;
+    stepName.textContent = "CAD";
+  }
+  if (film.canPlayType('video/mp4; codecs="avc1.42E01E"')) {
+    film.controls = false;
+    controls.hidden = false;
+    updateDisplay(0);
+    toggle.addEventListener("click", () => {
+      interacted = true;
+      if (film.paused) startFilm();
+      else film.pause();
+    });
+    slider.addEventListener("input", () => seek(slider.valueAsNumber));
+    controls
+      .querySelectorAll("[data-pos]")
+      .forEach((b) => b.addEventListener("click", () => seek(+b.dataset.pos)));
+    film.addEventListener("loadedmetadata", applyPosition);
+    ["play", "pause", "ended", "seeked"].forEach((event) => film.addEventListener(event, sync));
+    film.addEventListener("error", unavailable);
+    if (film.error) unavailable();
+
+    // Give one short demonstration when it is in view. Never take control
+    // back after a visitor uses the player or chooses reduced motion.
+    if ("IntersectionObserver" in window) {
+      const watch = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) {
+            film.pause();
+            return;
+          }
+          if (
+            entry.intersectionRatio < 0.7 ||
+            interacted ||
+            reducedMotion.matches ||
+            document.hidden ||
+            navigator.connection?.saveData ||
+            document.querySelector("dialog[open]")
+          )
+            return;
+          interacted = true;
+          startFilm();
+        },
+        { threshold: [0, 0.7] },
+      );
+      watch.observe(film);
+    }
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) film.pause();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) film.pause();
+    });
+  } else unavailable();
+
+  if (cinema.showModal && full.canPlayType('video/mp4; codecs="avc1.42E01E"')) {
+    filmLink.setAttribute("aria-haspopup", "dialog");
+    filmLink.addEventListener("click", (e) => {
+      if (e.button || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      film.pause();
+      interacted = true;
+      if (!full.hasAttribute("src")) full.src = filmLink.href;
+      cinema.showModal();
+      if (full.readyState > 0) full.currentTime = 0;
+      full.play().catch(() => {
+        /* Native playback controls remain accessible. */
+      });
+    });
+    cinema.querySelector("button").addEventListener("click", () => cinema.close());
+    cinema.addEventListener("click", (e) => {
+      if (e.target === cinema) cinema.close();
+    });
+    cinema.addEventListener("close", () => full.pause());
+    full.addEventListener("error", () => {
+      $(".film-error").hidden = false;
+    });
+  }
+
+  // Georgia and system serif fallbacks can differ substantially in width.
+  // Only scale down the two-line heading if a line would be clipped.
+  const nameBlock = $(".hero h1");
+  const lines = Array.from(nameBlock.querySelectorAll(".name-line > *"));
+  function fitName() {
+    nameBlock.style.removeProperty("--name-size");
+    const widest = Math.max(...lines.map((line) => line.offsetWidth));
+    const limit = nameBlock.clientWidth - 5;
+    if (limit > 0 && widest > limit) {
+      const size = parseFloat(getComputedStyle(nameBlock).fontSize);
+      nameBlock.style.setProperty("--name-size", Math.floor((size * limit) / widest) + "px");
+    }
+  }
+  fitName();
+  document.fonts?.ready.then(fitName);
+  let resizeJob;
+  addEventListener("resize", () => {
+    cancelAnimationFrame(resizeJob);
+    resizeJob = requestAnimationFrame(fitName);
+  });
+  // The drafting dial moves a few degrees with the pointer, without moving
+  // the portrait or tracking touch interaction.
+  const pointer = matchMedia("(hover:hover) and (pointer:fine)");
+  const hero = $("#home");
+  const dial = $(".needle");
+  hero.addEventListener(
+    "pointermove",
+    (e) => {
+      if (reducedMotion.matches || !pointer.matches) return;
+      const rect = hero.getBoundingClientRect();
+      const angle = 25 + ((e.clientX - rect.left) / rect.width) * 54;
+      dial.style.setProperty("--dial", angle.toFixed(1) + "deg");
+    },
+    { passive: true },
+  );
+  hero.addEventListener("pointerleave", () => dial.style.removeProperty("--dial"));
+
+  const copyButton = $(".copy-email");
+  if (navigator.clipboard?.writeText) {
+    copyButton.hidden = false;
+    const feedback = $("#copy-status");
+    const label = copyButton.querySelector("span");
+    const address = $(".contact-links a[href^='mailto']").href.slice(7);
+    let reset;
+    copyButton.addEventListener("click", async () => {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(address);
+        label.textContent = "Copied";
+        feedback.textContent = "Email address copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents($(".contact-links a strong"));
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        label.textContent = "Email selected";
+        feedback.textContent = "Select Copy to copy the highlighted email address.";
+      }
+      reset = setTimeout(() => {
+        label.textContent = "Copy email";
+        feedback.textContent = "";
+      }, 2600);
+    });
+  }
+
   // Entrance effects are progressive. Text remains visible even without
   // animation support, or when a visitor jumps directly to a section.
   if ("IntersectionObserver" in window && !reducedMotion.matches && Element.prototype.animate) {
@@ -177,7 +422,7 @@
           const photo = node.classList.contains("photograph");
           const start = photo
             ? { clipPath: "inset(0 0 22% 0)", opacity: 0.1, transform: "translateY(14px)" }
-            : { opacity: 0, transform: "translateY(20px)" };
+            : { opacity: 0, transform: "translateY(12px)" };
           const end = { opacity: 1, transform: "translateY(0)" };
           if (photo) end.clipPath = "inset(0 0 0 0)";
           const anim = node.animate([start, end], {
@@ -186,15 +431,22 @@
             easing: "cubic-bezier(.22,.74,.18,1)",
             fill: "backwards",
           });
-          node.addEventListener("focusin", () => anim.finish(), { once: true });
+          // Moving a pressed target between pointer down and pointer up can lose a click.
+          node.addEventListener(
+            "focusin",
+            (event) => {
+              if (event.target.matches(":focus-visible")) anim.finish();
+            },
+            { once: true },
+          );
           anim.onfinish = () => node.classList.add("seen");
         }
       },
-      { threshold: 0, rootMargin: "0px 0px 0px 0px" },
+      { threshold: 0, rootMargin: "0px 0px 45px 0px" },
     );
     document
       .querySelectorAll(
-        ".stats > div, .section-intro, .prose, .education, .timeline article, .experience-photos, .project, .skill-grid article, .service-list article, .language, .photograph, .contact > div",
+        ".work-index a, .section-intro, .model, .research-method li, .study, .additional, .prose, .education, .timeline article, .experience-photos, .skill-grid article, .service-list article, .language, .photograph, .contact > div",
       )
       .forEach((node) => observer.observe(node));
   }
